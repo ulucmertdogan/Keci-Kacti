@@ -1,0 +1,8 @@
+{
+  "name": "keci-kacti",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/game.js --bundle --minify --format=iife --target=safari15 --charset=utf8 --outfile=game.js"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.160.0" }
+}
