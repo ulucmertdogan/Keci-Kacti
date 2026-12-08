@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>Keçi Kaçtı</title>
-<meta name="claude:search" content="Keçi Kaçtı, tarayıcıda oynanan 3D koridor platform oyunu denemesi. Kaçan bir keçiyle köyden ve pazardan geçip zıplar, kasalara toslar, simit toplar, sonunda dev bir peynir tekerleğinden kameraya doğru kaçarsın. Parlak, çizgi film tarzı; dokunmatik ve klavye. 3D platformer, runner, goat game.">
+<meta name="claude:search" content="Keçi Kaçtı, tarayıcıda oynanan 3D koridor platform oyunu. Bölüm haritasından köy ve pazar seçilir; kaçan keçiyle zıplar, kasalara toslar, simit ve yıldız toplar, dev peynirden ve tencereli teyzeden kaçarsın. Çizgi film tarzı; dokunmatik ve klavye. 3D platformer, runner, goat game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Keçi Kaçtı"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#8fd0ee">
@@ -13,20 +13,32 @@
    LAYOUT: sahne tam ekran, altta kontroller */
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#8fd0ee;color:#3b2012;font:600 17px/1.35 'Baloo 2','Trebuchet MS',sans-serif;overscroll-behavior:none;position:fixed;inset:0;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1830;color:#3b2012;font:600 17px/1.35 'Baloo 2','Trebuchet MS',sans-serif;overscroll-behavior:none;position:fixed;inset:0;touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:4px solid #1746a8;outline-offset:3px}
 .main{background:#d63d3d;color:#fff;font-weight:800;font-size:24px;padding:10px 44px;min-height:58px;border-radius:18px;border:4px solid #3b2012;box-shadow:0 6px 0 #3b2012}
 .main:active{transform:translateY(5px);box-shadow:0 1px 0 #3b2012}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(max(4vh,16px) + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(max(4vh,20px) + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));text-align:center;z-index:5}
-h1{margin:0;font-size:clamp(52px,17vw,104px);line-height:.86;font-weight:800;color:#ffdf3d;-webkit-text-stroke:14px #2a1830;paint-order:stroke fill;transform:rotate(-4deg)}
-#menu p{margin:14px 0 0;color:#3b2012;background:#fff3d6;border-radius:12px;padding:8px 14px;max-width:330px}
 .seg{display:flex;width:240px;margin:0 auto 16px;background:#fff3d6;border:4px solid #3b2012;border-radius:16px;overflow:hidden}.seg button{flex:1;min-height:46px;background:none;font-weight:800;font-size:18px}.seg button[aria-pressed=true]{background:#f6c431}.card .seg{margin:24px auto 0}
-@media(max-height:480px){h1{font-size:52px}h1 br{display:none}}
+
 </style></head><body>
+<style>
+#harita{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;background:#f08a6a;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+#hw{position:relative;width:min(100%,480px);margin:auto auto 0;padding-top:env(safe-area-inset-top,0px);flex:none}
+#hs svg{display:block;width:100%;height:auto}#hs text{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:800}
+.dg{cursor:pointer;outline:none}.dg:focus-visible rect{stroke:#1746a8;stroke-width:6}.dg .ic{transition:transform .08s}.dg:active .ic{transform:translateY(6px)}
+.hal{animation:don 9s linear infinite}@keyframes don{to{transform:rotate(360deg)}}.kc image{animation:zip 1.1s ease-in-out infinite alternate}@keyframes zip{to{transform:translateY(-3px)}}
+#hw .seg{position:absolute;left:50%;bottom:82.2%;transform:translateX(-50%);width:43%;margin:0;border-width:3px;border-radius:13px}#hw .seg button{min-height:40px;font-size:15px;padding:0}
+#msj{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#3b2012;color:#fff3d6;border-radius:14px;padding:10px 18px;width:max-content;max-width:88%;text-align:center;opacity:0;pointer-events:none;transition:.2s;z-index:9}#msj.on{opacity:1;transform:translate(-50%,0)}
+#yuk{position:absolute;inset:0;background:#2a1830;color:#ffdf3d;display:grid;place-content:center;text-align:center;font-weight:800;font-size:30px;z-index:10}#yuk small{display:block;color:#fff3d6;font-size:17px;font-weight:600}
+@media(min-width:700px){#harita{background:#2a1830}}
+@media(prefers-reduced-motion:reduce){.hal,.kc image{animation:none}}
+</style>
+<main id="harita"><div id="hw"><div id="hs"></div><div class="seg" role="group" aria-label="Kontrol"><button data-m="r" aria-pressed="true">Rahat</button><button data-m="k" aria-pressed="false">Klasik</button></div></div></main>
+<div id="msj" role="status"></div><div id="yuk" hidden><span id="yad"></span><small>Hazırlanıyor</small></div>
+<div id="oyun" hidden>
 <canvas id="c" aria-label="Keçi Kaçtı oyun sahnesi"></canvas>
-<section class="scr" id="menu"><h1>KEÇİ<br>KAÇTI!</h1><div><div class="seg" role="group" aria-label="Kontrol"><button data-m="r" aria-pressed="true">Rahat</button><button data-m="k" aria-pressed="false">Klasik</button></div><button class="main" id="go" disabled>Başla</button><p><span id="mt"></span><span id="load"><br>Yükleniyor</span></p></div></section>
 <style>
 #ui{position:absolute;inset:0}
 .top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none}
@@ -44,7 +56,7 @@ h1{margin:0;font-size:clamp(52px,17vw,104px);line-height:.86;font-weight:800;col
 @media(max-width:430px){.top{gap:6px}.chip{padding:0 7px;font-size:16px;gap:4px}.chip svg{width:20px;height:20px}}
 #pep{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));width:190px;margin-left:-95px;height:24px;background:#3b2012;border-radius:12px;padding:4px;pointer-events:none;z-index:3}#pb{height:100%;border-radius:8px;background:#ff5a1f;transform-origin:left}@media(min-width:0){.kl #pep{bottom:150px}}
 #hint{position:absolute;left:50%;top:calc(88px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:88%;background:#3b2012;color:#fff3d6;border-radius:12px;padding:8px 14px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3}#hint.on{opacity:1}
-#toast{position:absolute;left:0;right:0;top:27%;text-align:center;font-weight:800;font-size:23px;color:#fff3d6;-webkit-text-stroke:6px #3b2012;paint-order:stroke fill;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3;padding:0 16px}#toast.on{opacity:1}#toast.big{font-size:80px;-webkit-text-stroke-width:12px}
+#toast{position:absolute;left:0;right:0;top:27%;text-align:center;font-weight:800;font-size:23px;color:#fff3d6;-webkit-text-stroke:6px #3b2012;paint-order:stroke fill;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3;padding:0 16px}#toast.on{opacity:1}#toast.big{top:50%;font-size:80px;-webkit-text-stroke-width:12px}
 </style>
 <div id="ui" hidden>
 <div id="pad"></div><div id="ring"><div id="nub"></div></div>
@@ -63,8 +75,9 @@ h1{margin:0;font-size:clamp(52px,17vw,104px);line-height:.86;font-weight:800;col
 .card h2{margin:0 0 10px;font-size:34px;line-height:1.05;font-weight:800}
 dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;margin:0 0 8px}dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .card p{margin:0 0 18px}.sec{display:block;margin:20px auto 0;background:none;min-height:44px;text-decoration:underline}
-#end{justify-content:flex-end}#end h2{font-size:28px}#end .card{padding:16px 22px 22px}@media(orientation:landscape){#end{align-items:flex-end;justify-content:center;padding:10px calc(24px + env(safe-area-inset-right,0px)) 10px 24px}}
+.ik{display:flex;justify-content:center;gap:10px;margin-top:14px}.ik .sec{margin:0;padding:0 8px}#end .main{font-size:21px;min-height:52px;padding:6px 32px}#end{justify-content:flex-end}#end h2{font-size:26px;margin-bottom:4px}#st{display:flex;justify-content:center;gap:6px;margin-top:-4px}#st svg{width:42px;height:42px;fill:#d9c7a0;stroke:#3b2012;stroke-width:1.8;stroke-linejoin:round}#st svg.on{fill:#ffc531}#end .card dl{gap:1px 12px;margin-bottom:4px}#end .card p{margin-bottom:10px}#end .card{padding:16px 22px 22px}@media(orientation:landscape){#end{align-items:flex-end;justify-content:center;padding:10px calc(24px + env(safe-area-inset-right,0px)) 10px 24px}}
 </style>
-<section class="scr mid" id="pause" hidden><div class="card"><h2>Mola</h2><button class="main" id="res">Devam et</button><div class="seg" role="group" aria-label="Kontrol"><button data-m="r" aria-pressed="true">Rahat</button><button data-m="k" aria-pressed="false">Klasik</button></div><button class="sec" id="rst">Baştan başla</button></div></section>
-<section class="scr" id="end" hidden><div class="card"><h2 id="rH">Keçi kurtuldu!</h2><dl><dt>Süre</dt><dd id="rT"></dd><dt>Simit</dt><dd id="rS"></dd><dt>Kırılan kasa</dt><dd id="rK"></dd><dt>Yakalanma</dt><dd id="rD"></dd></dl><p id="rB"></p><button class="main" id="again">Yeniden oyna</button></div></section>
-<script src="game.js"></script></body></html>
+<section class="scr mid" id="pause" hidden><div class="card"><h2>Mola</h2><button class="main" id="res">Devam et</button><div class="seg" role="group" aria-label="Kontrol"><button data-m="r" aria-pressed="true">Rahat</button><button data-m="k" aria-pressed="false">Klasik</button></div><div class="ik"><button class="sec" id="rst">Baştan başla</button><button class="sec" id="pzh">Haritaya dön</button></div></div></section>
+<section class="scr" id="end" hidden><div class="card"><div id="st" role="img" aria-label="Yıldızlar"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.9l-6.4 3.6L7 14.3l-5.3-5 7.2-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.9l-6.4 3.6L7 14.3l-5.3-5 7.2-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.9l-6.4 3.6L7 14.3l-5.3-5 7.2-.9z"/></svg></div><h2 id="rH">Keçi kurtuldu!</h2><dl><dt>Süre</dt><dd id="rT"></dd><dt>Simit</dt><dd id="rS"></dd><dt>Kırılan kasa</dt><dd id="rK"></dd><dt>Yakalanma</dt><dd id="rD"></dd><dt id="rE"></dt><dd id="rA"></dd></dl><p id="rB"></p><button class="main" id="next">Sonraki bölüm</button><div class="ik"><button class="sec" id="again">Yeniden oyna</button><button class="sec" id="evh">Haritaya dön</button></div></div></section>
+</div>
+<script src="game.js?v=e18779ea"></script></body></html>

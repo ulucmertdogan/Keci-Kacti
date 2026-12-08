@@ -1,6 +1,6 @@
 # Keçi Kaçtı!
 
-Tarayıcıda oynanan 3D koridor platform oyunu. Keçi köyden ve pazardan geçer, simit toplar, sonunda dev peynirden kaçar.
+Tarayıcıda oynanan 3D koridor platform oyunu. Bölüm haritasında şimdilik Köy ve Pazar oynanıyor. Simit ve yıldız topla, amcanın saklı eşyalarını bul, peynirden ve teyzeden kaç.
 
 Oyna: https://ulucmertdogan.github.io/Keci-Kacti/
 
@@ -11,9 +11,12 @@ Adresi Safari'de aç, Paylaş düğmesine dokun, "Ana Ekrana Ekle"yi seç.
 ## Dosyalar
 
 - `index.html`: arayüz ve stiller
-- `src/game.js`: oyunun kaynak kodu
-- `game.js`: derlenmiş kod, elle düzenlenmez
-- `test/simit_testi.py`: bütün simitlerin toplanabildiğini kontrol eden otomatik oyuncu (Python ve Playwright gerekir)
+- `src/main.js`: harita, ilerleme kaydı, bölüm geçişleri
+- `src/harita.js`: haritanın çizimi
+- `src/motor.js`: oyun motoru, karakterler, sesler
+- `src/bolum1.js`, `src/bolum2.js`: bölümlerin yerleşimi
+- `game.js`: derlenmiş kod, elle düzenlenmez. Derledikten sonra `index.html` içindeki `?v=` değerini değiştir ki telefonlar yeni sürümü alsın.
+- `test/bolum_testi.py`: bölümlerin bitirilebildiğini ve bütün simitlerin alınabildiğini kontrol eder
 
 ## Geliştirme
 
