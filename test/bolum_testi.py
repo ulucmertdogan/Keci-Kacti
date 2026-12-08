@@ -26,7 +26,7 @@ while(n++<120*100){const g=k.get();if(g.mode!=='play'||P.s>=window.U)break;if(g.
  if(!hv){for(const t of k.thorns)if(t.on&&t.s>P.s-1&&t.s-P.s<7){const sm=k.thorns.filter(u=>u.s===t.s);if(sm.some(u=>Math.abs(u.x-tx)<1.4))tx=[0,2.2,-2.2,1.7,-1.7].find(x=>sm.every(u=>Math.abs(u.x-x)>1.5))??tx}
   for(const c of k.geese)if(c.cart&&c.on&&c.s>P.s-1&&c.s-P.s<5&&P.y<1){const eta=(c.s-P.s)/7.3;if(Math.abs(c.x+c.dir*120*eta-tx)<1.5)tx=c.x+c.dir*120*eta>0?-2.5:2.5}
   if(k.A.role==='b1'&&k.A.flat<=0&&k.A.s>P.s-1&&k.A.s-P.s<9)tx=2.7}
- for(const q of k.tabs)if(q.on&&q.hi&&q.s>P.s-1.5&&q.s-P.s<7&&Math.abs(q.x-tx)<q.hw+.6){tx=q.x>.1?q.x-q.hw-.8:q.x<-.1?q.x+q.hw+.8:(P.x<0?-2.3:2.3);break}
+ for(const q of k.tabs)if(q.on&&q.hi&&q.s>P.s-1.5&&q.s-P.s<7&&Math.abs(q.x-tx)<q.hw+.6){tx=q.x>.1?q.x-q.hw-.8:q.x<-.1?q.x+q.hw+.8:(P.x<-.3?-2.3:2.3);break}
  if(P.s>195&&P.s<220.5){const pl=k.plats.find(p=>p.s>P.s+1.2);if(pl)tx=pl.x}
  if(P.s>92&&P.s<119){const a=k.awns.find(a=>a.s+a.hl>P.s+(P.vy>0?1.5:0)&&a.s>P.s-(P.vy<=0?3:-.5));if(a)tx=a.x}
  if(window.NZ){if(n%60===1){window.e1=(Math.random()-.5)*.8;window.e2=Math.random()*.6}window.Q=window.Q||[];Q.push(tx);if(!(P.s>195&&P.s<220))tx=(Q.length>14?Q[Q.length-14]:tx)+e1}inp.x=0;inp.tgt=tx;inp.brake=false;

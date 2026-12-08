@@ -17,6 +17,7 @@ Adresi Safari'de aç, Paylaş düğmesine dokun, "Ana Ekrana Ekle"yi seç.
 - `src/bolum1.js`, `src/bolum2.js`: bölümlerin yerleşimi
 - `game.js`: derlenmiş kod, elle düzenlenmez. Derledikten sonra `index.html` içindeki `?v=` değerini değiştir ki telefonlar yeni sürümü alsın.
 - `test/bolum_testi.py`: bölümlerin bitirilebildiğini ve bütün simitlerin alınabildiğini kontrol eder
+- `test/tam_test.py`: harita, kayıt, engeller, kayıt noktaları ve ekran boyutları dahil komple test
 
 ## Geliştirme
 

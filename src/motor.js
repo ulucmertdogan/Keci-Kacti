@@ -22,7 +22,7 @@ scene.add(new T.HemisphereLight('#e2f4ff','#b98a5a',1.7));
 const sun=new T.DirectionalLight(...LA.gun); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-13,right:13,top:20,bottom:-20,near:1,far:60}); sun.shadow.bias=-.0015; sun.shadow.normalBias=.03;
 scene.add(sun,sun.target);
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?70:52;cam.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,S.oran||2));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?70:52;cam.updateProjectionMatrix()}
 addEventListener('resize',size,sig); size();
 
 /* ---------- model kurucu: renkli parçaları tek ağda birleştirir ---------- */
@@ -31,7 +31,8 @@ const M4=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),
 const OLM=new T.MeshBasicMaterial({color:'#2a1830',side:T.BackSide});
 class B{constructor(ol=0){this.l=[];this.o=[];this.ol=ol}
  nl(...a){const t=this.ol;this.ol=-1;this.add(...a);this.ol=t;return this}
- add(g,col,x=0,y=0,z=0,r=[0,0,0],s=[1,1,1]){g=g.index?g.toNonIndexed():g.clone();g.deleteAttribute('uv');
+ add(g,col,x=0,y=0,z=0,r=[0,0,0],s=[1,1,1]){const bo=Math.max(...s);if(g===SM)g=bo<.075?K0:bo<.14?K1:bo<.3?K2:SM;else if(g===SP1){if(bo<.25)g=K0}else if(g===CY&&Math.max(s[0],s[2])<.2)g=K3;
+  g=g.index?g.toNonIndexed():g.clone();g.deleteAttribute('uv');
   g.applyMatrix4(M4.compose(V.set(x,y,z),Q.setFromEuler(E.set(...r)),SC.set(...s)));if(!this.ol)g.computeVertexNormals();
   if(this.ol>0){const q=g.clone(),p=q.attributes.position,tor=g.attributes.position.count&&this.tor;for(let i=0;i<p.count;i++){const c=V.set(p.getX(i)-x,p.getY(i)-y,p.getZ(i)-z).normalize();if(tor)c.fromBufferAttribute(q.attributes.normal,i);p.setXYZ(i,p.getX(i)+c.x*this.ol,p.getY(i)+c.y*this.ol,p.getZ(i)+c.z*this.ol)}q.deleteAttribute('normal');this.o.push(q)}
   C.set(col);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([C.r,C.g,C.b],i*3);
@@ -39,7 +40,7 @@ class B{constructor(ol=0){this.l=[];this.o=[];this.ol=ol}
  box(col,w,h,d,x,y,z,r){return this.add(BX,col,x,y,z,r,[w,h,d])}
  geo(){return mergeGeometries(this.l)}
  mesh(cast=true,rec=false){const m=new T.Mesh(this.geo(),MAT);m.castShadow=cast;m.receiveShadow=rec;if(this.o.length)m.add(new T.Mesh(mergeGeometries(this.o),OLM));return m}}
-const SM=new T.SphereGeometry(1,17,12),BX=new T.BoxGeometry(1,1,1),SP=new T.IcosahedronGeometry(1,2),SP1=new T.IcosahedronGeometry(1,1),CY=new T.CylinderGeometry(1,1,1,14),CN=new T.ConeGeometry(1,1,10),PY=new T.ConeGeometry(1,1,4);
+const K0=new T.IcosahedronGeometry(1,0),K1=new T.SphereGeometry(1,8,6),K2=new T.SphereGeometry(1,12,8),K3=new T.CylinderGeometry(1,1,1,7),SM=new T.SphereGeometry(1,17,12),BX=new T.BoxGeometry(1,1,1),SP=new T.IcosahedronGeometry(1,2),SP1=new T.IcosahedronGeometry(1,1),CY=new T.CylinderGeometry(1,1,1,14),CN=new T.ConeGeometry(1,1,10),PY=new T.ConeGeometry(1,1,4);
 
 /* ---------- bölüm verisi (s: ileri mesafe) ---------- */
 const{W,END,CHASE,seg,plats,crateDef,simitDef,geeseDef,thornDef,drumDef,nazarDef,bellDef,pepDef,awnDef,dolDef,tabDef,AY,AV,keyDef}=(LV===1?bolum1:bolum2)();
@@ -211,7 +212,7 @@ const platAt=(x,s)=>plats.find(p=>Math.abs(x-p.x)<p.hw+.2&&Math.abs(s-p.s)<p.hl+
 const groundY=(x,s)=>Math.max(floorAt(x,s),floorAt(x,s-.22),floorAt(x,s+.22),platAt(x,s)?0:-99);
 function save(){snap={c:crates.map(o=>o.on),g:geese.map(o=>o.on),s:simits.map(o=>o.on),n:nazars.map(o=>o.on),t:thorns.map(o=>o.on),p:peps.map(o=>o.on),d:dols.map(o=>o.on),k:key.on,tb:tabs.map(o=>o.on),got,broke}}
 function load(){crates.forEach((o,i)=>{o.on=snap.c[i];o.y=o.y0;o.vy=0;o.m.visible=o.on});geese.forEach((o,i)=>{o.on=snap.g[i];o.fly=0;o.m.visible=o.on;o.m.rotation.set(0,0,0);o.m.position.set(o.x,o.y,-o.s)});simits.forEach((o,i)=>o.on=snap.s[i]);nazars.forEach((o,i)=>{o.on=snap.n[i];o.m.visible=o.on});thorns.forEach((o,i)=>{o.on=snap.t[i];o.m.visible=o.on});peps.forEach((o,i)=>{o.on=snap.p[i];o.m.visible=o.on});dols.forEach((o,i)=>{o.on=snap.d[i];o.m.visible=o.on});tabs.forEach((o,i)=>{o.on=snap.tb[i];o.m.visible=o.on});key.on=snap.k;key.m.visible=key.on;P.key=!key.on;got=snap.got;broke=snap.broke;hud()}
-function spawn(){A.role='';P.boost=P.ball=P.fat=P.aim=0;A.flat=0;adim=0;trail.length=0;inp.tgt=0;inp.brake=false;Object.assign(P,{x:0,y:groundY(0,cp)+.02,s:cp,vx:0,vy:0,vs:0,ram:0,rcd:0,inv:1,gr:true,sq:0,dx:0,ds:1,face:0,buf:0});chase=cp>CHASE;cs=cp-13;cheese.visible=LV===1&&chase;camT=chase?1:0;dead=0;goat.visible=true;hintShown='';snapCam()}
+function spawn(){A.role='';P.boost=P.ball=P.fat=P.aim=0;A.flat=0;adim=0;trail.length=0;inp.tgt=0;inp.brake=false;Object.assign(P,{x:0,y:groundY(0,cp)+.02,s:cp,vx:0,vy:0,vs:0,ram:0,rcd:0,inv:1.5,gr:true,sq:0,dx:0,ds:1,face:0,buf:0});chase=cp>CHASE;cs=cp-13;cheese.visible=LV===1&&chase;camT=chase?1:0;dead=0;goat.visible=true;hintShown='';snapCam()}
 function reset(){crates.forEach(o=>o.on=true);geese.forEach(o=>o.on=true);simits.forEach(o=>o.on=true);nazars.forEach(o=>o.on=true);thorns.forEach(o=>o.on=true);peps.forEach(o=>o.on=true);dols.forEach(o=>o.on=true);key.on=true;tabs.forEach(o=>o.on=true);bells.forEach(o=>o.on=false);got=broke=deaths=time=0;cp=0;P.shield=false;save();load();spawn()}
 function die(fall){if(dead||mode!=='play')return;deaths++;dead=.85;shake=.5;P.shield=false;fx.hit();bleat();if(!fall){burst(P.x,P.y+.8,P.s,22,['#fffaf0','#f1e6d3','#d63d3d'],5,.22,6)}goat.visible=false;hud()}
 function hurt(){if(P.inv>0||dead||P.ball>0)return;if(P.shield){P.shield=false;P.inv=1.4;shake=.3;fx.hit();burst(P.x,P.y+1.2,P.s,12,['#1746a8','#fff','#58b8ee'],4,.15);P.vy=6;hud()}else die()}
@@ -232,7 +233,7 @@ let adim=0;function sofra(){for(const t of tabs)if(t.on){if(chase&&t.s<cs+1.6){t
  if(Math.abs(t.s-P.s)<t.hd+.35&&Math.abs(t.x-P.x)<t.hw+.32&&P.y<t.h){if(P.ball>0||P.boost>0){t.on=false;t.m.visible=false;burst(t.x,.8,t.s,20,['#fffaf0','#ee3f5c','#5f8f35','#d99a3c'],5,.26,7);fx.crate();shake=.25}else hurt()}}}
 function step(dt){tt+=dt;
  for(const p of plats){const ox=p.x;p.x=Math.sin(tt*1.15+p.ph)*1.5;p.d=p.x-ox}
- for(const c of crates)if(c.on){let f=c.y0>0?-99:0;f=floorAt(c.x,c.s);for(const d of crates)if(d!==c&&d.on&&d.s===c.s&&d.x===c.x&&d.y<c.y)f=Math.max(f,d.y+1.1);if(c.y>f+.001){c.vy-=28*dt;c.y=Math.max(f,c.y+c.vy*dt)}else c.vy=0}
+ for(const c of crates)if(c.on&&c.y0>0&&Math.abs(c.s-P.s)<30){let f=c.y0>0?-99:0;f=floorAt(c.x,c.s);for(const d of crates)if(d!==c&&d.on&&d.s===c.s&&d.x===c.x&&d.y<c.y)f=Math.max(f,d.y+1.1);if(c.y>f+.001){c.vy-=28*dt;c.y=Math.max(f,c.y+c.vy*dt)}else c.vy=0}
  for(const g of geese){if(g.on){const ox=g.x;g.x=g.x0+Math.sin(tt*1.3+g.ph)*g.a;g.dir=g.x-ox}else if(g.fly>0&&g.fly<1.4){g.fly+=dt;g.m.position.x+=g.vx*dt;g.m.position.z-=12*dt;g.m.position.y+=g.up*dt;g.up-=20*dt;g.m.rotation.x-=14*dt;if(g.fly>=1.4)g.m.visible=false}}
  if(mode==='menu'){A.x=-1.5;A.s=-.9;A.y=0;A.rot=Math.PI*0}if(mode!=='play')return;
  if(dead){dead-=dt;if(dead<=0){load();spawn()}return}
@@ -334,6 +335,8 @@ function wantCam(){const por=cam.aspect<1,k=camT*camT*(3-2*camT);
  cP.set(lerp(a[0],b[0],k)+Math.sin(k*Math.PI)*3,lerp(a[1],b[1],k)+Math.sin(k*Math.PI)*3,lerp(a[2],b[2],k));cL.set(lerp(al[0],bl[0],k),lerp(al[1],bl[1],k),lerp(al[2],bl[2],k))}
 function snapCam(){cy=P.y;wantCam();cp1.copy(cP);cl.copy(cL)}
 const D=new T.Object3D();
+/* sis içinde kalan küçük nesneleri çizme */
+let uzT=0;function uzak(dt){uzT-=dt;if(uzT>0)return;uzT=.12;const yk=s=>s>P.s-26&&s<P.s+64;for(const L of[crates,thorns,peps,nazars,dols,tabs])for(const o of L)o.m.visible=o.on&&yk(o.s);for(const g of geese)g.m.visible=(g.on||(g.fly>0&&g.fly<1.4))&&yk(g.s);for(const L of[drums,plats,awns])for(const o of L)o.m.visible=yk(o.s);key.m.visible=key.on&&yk(key.s)}
 function draw(dt){
  camT=clamp(camT+(chase?dt:-dt)/.9,0,1);if(P.gr||P.y<cy)cy=lerp(cy,Math.max(P.y,-1),1-Math.exp(-6*dt));else cy=lerp(cy,P.y,1-Math.exp(-1.5*dt));
  if(mode==='menu'){const a=.1+Math.sin(tt*.35)*.22;cam.position.set(Math.sin(a-.1)*4,2.2,-P.s-Math.cos(a-.1)*(cam.aspect<1?7.1:5.2));cam.lookAt(0,cam.aspect<1?.6:1.1,-P.s)}
@@ -359,13 +362,13 @@ function draw(dt){
  if(!dead)goat.visible=!(P.inv>0&&deaths&&mode==='play'&&Math.sin(tt*40)>.3);
  let by=groundY(P.x,P.s);for(const a of awns)if(Math.abs(P.x-a.x)<1.6&&Math.abs(P.s-a.s)<a.hl)by=AY;blob.visible=!dead&&by>-50;blob.position.set(P.x,Math.max(by,P.y>2&&0)+.03,-P.s);if(by>-50)blob.position.y=by+.03;blob.scale.setScalar(clamp(1.1-(P.y-by)*.1,.5,1.1)*(1+P.fv*.8));
  charm.visible=P.shield&&!dead&&mode!=='win';charm.position.set(P.x+Math.cos(tt*2.5)*1,P.y+1.5+Math.sin(tt*3)*.15,-P.s+Math.sin(tt*2.5)*1);charm.rotation.y=tt*2;
- for(const w of millW)w.rotation.x=tt*.8;for(const p of plats)p.m.position.x=p.x;
+ uzak(dt);for(const w of millW)w.rotation.x=tt*.8;for(const p of plats)p.m.position.x=p.x;
  for(const c of crates)if(c.on)c.m.position.y=c.y+.54;
  for(const g of geese)if(g.on){g.m.position.set(g.x,g.y+Math.abs(Math.sin(tt*7+g.ph))*.07,-g.s);if(g.cart){g.m.position.y=g.y;g.m.rotation.y=lerp(g.m.rotation.y,g.dir>0?-1.57:1.57,.12)}else{g.m.rotation.y=lerp(g.m.rotation.y,g.dir>0?-1.1+Math.PI:1.1+Math.PI,.15);g.m.rotation.z=Math.sin(tt*7+g.ph)*.1}}
  for(const d of drums){const k=Math.sin(d.t*14)*d.t*.25;d.m.scale.set(1+k,1-k,1+k)}
  for(const n of nazars)if(n.on){n.m.rotation.y=Math.sin(tt*2)*.7;n.m.position.y=n.y+1+Math.sin(tt*3)*.12}
  for(const b of bells)b.bell.rotation.z=Math.sin(b.t*14)*b.t*.35;
- simits.forEach((o,i)=>{if(o.f>0)o.f-=dt;const k=o.f>0?1-o.f/.16:0;D.position.set(lerp(o.x,P.x,k),lerp(o.y+Math.sin(tt*3+o.s)*.07,P.y+1.1,k),lerp(-o.s,-P.s-.5,k));D.rotation.set(0,tt*2.4+o.s*.3,0);D.scale.setScalar(mode==='menu'?0:o.on?1.05:o.f>0?1.05*(1-k*.6):0);D.updateMatrix();simI.setMatrixAt(i,D.matrix)});simI.instanceMatrix.needsUpdate=true;
+ let sn=0;for(const o of simits){if(o.f>0)o.f-=dt;if((!o.on&&o.f<=0)||Math.abs(o.s-P.s)>62||mode==='menu')continue;const k=o.f>0?1-o.f/.16:0;D.position.set(lerp(o.x,P.x,k),lerp(o.y+Math.sin(tt*3+o.s)*.07,P.y+1.1,k),lerp(-o.s,-P.s-.5,k));D.rotation.set(0,tt*2.4+o.s*.3,0);D.scale.setScalar(mode==='menu'?0:o.on?1.05:o.f>0?1.05*(1-k*.6):0);D.updateMatrix();simI.setMatrixAt(sn++,D.matrix)}simI.count=sn;simI.instanceMatrix.needsUpdate=true;
  ps.forEach((p,i)=>{if(p.t>0){p.t-=dt;p.vy-=16*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.s+=p.vs*dt;p.r+=dt*9}D.position.set(p.x,p.y,-p.s);D.rotation.set(p.r,p.r*.7,0);D.scale.setScalar(p.t>0?p.z*Math.min(1,p.t*4):0);D.updateMatrix();pI.setMatrixAt(i,D.matrix)});pI.instanceMatrix.needsUpdate=true;
  if(cheese.visible){cheese.position.set(0,CR+Math.abs(Math.sin(tt*9))*.12,-cs);cheese.rotation.x=-cs/CR;if(mode==='play'&&Math.random()<.4)burst((Math.random()-.5)*3,.2,cs,1,['#e9cf9f'],2,.3,3)}
  for(const o of dols)if(o.on){o.m.rotation.set(0,tt*2,.25);o.m.position.y=1+Math.sin(tt*3.5+o.s)*.12}
@@ -379,7 +382,12 @@ function draw(dt){
  sun.position.set(P.x-9,22,-P.s+(camT>.5?-9:9));sun.target.position.set(0,0,-P.s-(camT>.5?-1:5));far.position.z=-P.s;
  $('bar').style.transform=`scaleX(${clamp(P.s/END,0,1)})`;hint();R.render(scene,cam)}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let last=0,acc=0;function loop(t){if(bitti)return;requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(window.__manual)return;if(mode!=='pause'){if(stop>0)stop-=dt;else{acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}}}music();draw(mode==='pause'?0:dt)}
-setMode(easy);save();spawn();hud();start();requestAnimationFrame(loop);
-window.__k={LV,dols,awns,tabs,key,TZ,cam,scene,goat,DE,A,peps,setMode,P,inp,step,draw,start,get:()=>({mode,chase,cs,deaths,got,broke,time,dead,cp}),setCp:s=>{cp=s;spawn()},crates,geese,thorns,plats,simits,seg,R};
+/* telefon zorlanırsa çözünürlüğü kademeli düşür; işe yaramazsa (ör. düşük güç modu) geri al */
+let kO=0,kT=0,kN=0,kOnce=0;function kalite(ham){if(mode!=='play'||S.kBitti||ham>.25)return;kT+=ham;kN++;if(kT<2)return;kO=kT/kN;kT=kN=0;
+ if(kOnce){if(kO>kOnce*.9){S.oran=S.oranE;S.kBitti=true;size();return}kOnce=0}
+ const o=Math.min(devicePixelRatio||1,S.oran||2);if(kO>1/45&&o>1.25){S.oranE=o;S.oran=Math.max(1.25,o-.4);kOnce=kO;size()}}
+let last=0,acc=0;function loop(t){if(bitti)return;requestAnimationFrame(loop);const ham=(t-last)/1000||0,dt=Math.min(.05,ham);last=t;kalite(ham);if(window.__manual)return;if(mode!=='pause'){if(stop>0)stop-=dt;else{acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}}}music();draw(mode==='pause'?0:dt)}
+setMode(easy);save();spawn();hud();{const g=[];scene.traverse(o=>{if(o.frustumCulled){g.push(o);o.frustumCulled=false}});const v=[];scene.traverse(o=>{if(!o.visible){v.push(o);o.visible=true}});R.render(scene,cam);for(const o of g)o.frustumCulled=true;for(const o of v)o.visible=false}
+start();last=performance.now();requestAnimationFrame(loop);
+window.__k={LV,bells,CHASE,oldur:()=>{P.inv=0;P.shield=false;die()},dols,awns,tabs,key,TZ,cam,scene,goat,DE,A,peps,setMode,P,inp,step,draw,start,get:()=>({mode,chase,cs,deaths,got,broke,time,dead,cp}),setCp:s=>{cp=s;spawn()},crates,geese,thorns,plats,simits,seg,R};
 return()=>{bitti=true;mode='kapali';ab.abort();clearTimeout(toT);if(master)master.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});R.dispose();R.forceContextLoss()}}
