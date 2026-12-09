@@ -3,10 +3,10 @@ Calistirma: python3 test/tam_test.py"""
 import pathlib,re,json
 from playwright.sync_api import sync_playwright
 kok=pathlib.Path(__file__).resolve().parent.parent
-B1,B2=re.findall(r"BOT\d='''(.*?)'''",(kok/'test/bolum_testi.py').read_text(),re.S)
+B1,B3,B2=re.findall(r"BOT\d='''(.*?)'''",(kok/'test/bolum_testi.py').read_text(),re.S)
 KL="inp.x=0;inp.tgt=tx;"
 KLJ=KL+"if(window.KL){const ix=Math.max(-1,Math.min(1,(tx-P.x)*1.6));inp.x=g.chase?-ix:ix;inp.y=1;inp.jumpHeld=true;if(k.crates.some(c=>c.on&&c.s>P.s&&c.s-P.s<2.2&&Math.abs(c.x-P.x)<1.1&&c.y<P.y+1.2)||k.geese.some(c=>c.on&&!c.cart&&c.s>P.s&&c.s-P.s<2.4&&Math.abs(c.x-P.x)<1.6))inp.ram=true}"
-B1=B1.replace(KL,KLJ).replace("if(ld>6)break","if(ld>25)break");B2=B2.replace(KL,KLJ).replace("if(H.ld>8)break","if(H.ld>25)break")
+B1=B1.replace(KL,KLJ).replace("if(ld>6)break","if(ld>25)break");B2=B2.replace(KL,KLJ).replace("if(H.ld>8)break","if(H.ld>25)break");B3=B3.replace(KL,KLJ)
 sonuc=[]
 def kontrol(ad,ok,ek=''):sonuc.append((ad,bool(ok)));print(('TAMAM ' if ok else 'HATA  ')+ad,ek if ek!='' else '')
 with sync_playwright() as p:
@@ -20,7 +20,8 @@ with sync_playwright() as p:
     def ev():E("document.getElementById('pzh').click()")
     print('--- harita ve kayit');pg.goto(url);pg.wait_for_timeout(300)
     pg.tap('[data-b="2"]');kontrol('Pazar baslangicta kilitli','bitir' in pg.inner_text('#msj'));
-    for n in(3,4,5):
+    pg.tap('[data-b="3"]');kontrol('Teyzenin evi Pazardan once kilitli','bitir' in pg.inner_text('#msj'))
+    for n in(4,5):
         pg.tap(f'[data-b="{n}"]');kontrol(f'{n}. bolum yakinda','yakında' in pg.inner_text('#msj'))
     for ad,v in(('bozuk metin','{{{'),('null','null'),('yanlis tur','{"1":5,"2":{"yildiz":"x"}}'),('sayi','7')):
         E('v=>{localStorage.keci_ilerleme=v}',v);pg.reload();pg.wait_for_timeout(200);kontrol('Kayit bozuksa harita acilir: '+ad,pg.locator('[data-b]').count()==5)
@@ -28,7 +29,7 @@ with sync_playwright() as p:
     E('()=>localStorage.clear()');pg.reload();pg.wait_for_timeout(200)
     E('()=>{window.__manual=true;window.U=999;window.KEY=true}')
     print('--- bolumleri bitirme')
-    for n,bot in((1,B1),(2,B2)):
+    for n,bot in((1,B1),(2,B2),(3,B3)):
         ac(n)
         for kl,ad in((0,'Rahat'),(1,'Klasik')):
             en=0;es=False;ol=0;bt=0
@@ -48,7 +49,7 @@ with sync_playwright() as p:
         def carp(liste,i,ayar=''):
             return E('''([L,i,ayar])=>{const k=__k,o=k[L][i];k.start();k.setCp(o.s-3);const P=k.P;P.inv=0;P.y=o.y||0;new Function('k','P','o',ayar)(k,P,o);let n=0;while(n++<240&&!k.get().dead&&P.s<o.s+2.5){P.x=k.inp.tgt=o.x;if(L!=='geese')P.ram=0;k.step(1/120);if(P.shieldTest!==undefined&&!P.shield){P.shieldTest='gitti'}}return{oldu:!!k.get().dead,on:o.on,kalkan:P.shield}}''',[liste,i,ayar])
         r=carp('thorns',0);kontrol('Diken yakalar',r['oldu']);r=carp('thorns',0,'P.shield=true');kontrol('Nazar boncugu bir darbeyi emer',not r['oldu'] and not r['kalkan']);r=carp('thorns',0,'P.boost=1.9');kontrol('Biberliyken diken ezilir',not r['oldu'] and not r['on'])
-        if n==2:
+        if n>=2:
             ci=E('__k.geese.findIndex(g=>g.cart)');r=carp('geese',ci);kontrol('El arabasi yakalar',r['oldu']);r=carp('geese',ci,'P.ball=4');kontrol('Topken el arabasi ucar',not r['oldu'] and not r['on'])
             for hi,ad in((1,'Yuksek masa'),(0,'Alcak sofra')):
                 r=carp('tabs',E(f'__k.tabs.findIndex(t=>!!t.hi==={str(bool(hi)).lower()})'),);kontrol(ad+' yakalar',r['oldu'])
@@ -67,6 +68,7 @@ with sync_playwright() as p:
     kontrol('12 kez bolum degisimi',E("document.querySelectorAll('canvas').length")==1)
     kontrol('Yildizlar birlesir',E('''()=>{localStorage.keci_ilerleme='{"1":{"yildiz":[1,0,1],"sure":60,"esya":true}}';return 1}'''));pg.reload();pg.wait_for_timeout(200);E('()=>{window.__manual=true}');ac(1);E('()=>{window.KL=0;__k.setMode(true);window.H={ld:0,dl:[]}}');d=E(B1);k=json.loads(E('localStorage.keci_ilerleme'))['1'];kontrol('Eski yildiz ve esya kaybolmaz',k['yildiz']==[1,1,1] and k['esya'] and k['sure']<60,k)
     E('()=>{for(let i=0;i<60;i++)__k.draw(1/60)}');pg.wait_for_timeout(3200);pg.tap('#next');pg.wait_for_function("__k.LV===2&&document.getElementById('yuk').hidden");kontrol('Sonraki bolum dugmesi Pazari acar',True);c.close()
+    c,pg=sayfa();E=pg.evaluate;pg.goto(url);E("()=>{localStorage.keci_ilerleme='{\"1\":{\"yildiz\":[1,0,0]},\"2\":{\"yildiz\":[1,0,0]}}'}");pg.reload();pg.wait_for_timeout(300);E('window.__manual=true');ac(2);E('()=>{window.KL=0;window.KEY=true;window.H={ld:0,dl:[]};__k.setMode(true)}');d=E(B2);E('()=>{for(let i=0;i<60;i++)__k.draw(1/60)}');pg.wait_for_timeout(5000);kontrol('Pazardan sonra Sonraki bolum gorunur',E("!document.getElementById('next').hidden"));pg.tap('#next');pg.wait_for_function("__k.LV===3&&document.getElementById('yuk').hidden");kontrol('Sonraki bolum Teyzenin evini acar',True);c.close()
     print('--- ekran boyutlari')
     for w,h,ad in((320,568,'kucuk telefon'),(375,667,'iPhone SE'),(393,852,'iPhone 15'),(430,932,'Pro Max'),(852,393,'yatay'),(1280,800,'bilgisayar')):
         c,g=sayfa(w,h);g.goto(url);g.wait_for_timeout(200);g.evaluate('window.__manual=true');ac(1,g)
