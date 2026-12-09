@@ -35,7 +35,6 @@ while(n++<120*110){const g=k.get();if(g.mode!=='play'||P.s>=window.U)break;if(g.
  let rj=false;if(rf&&P.gr&&!ust&&rf[0]>P.s&&rf[0]-P.s<3.1&&Math.abs(P.x-rf[2])<.5)rj=true;
  if(cur&&P.gr&&P.lok>0){const nr=k.raf.find(r=>r[0]>cur[1]&&r[0]-cur[1]<5);if(nr&&cur[1]-P.s<.9)rj=true}
  if((gap||lo||rj)&&P.gr)inp.jump=true;
- if(!P.gr&&P.lok>0&&!P.dj&&P.vy<1.2){const t=k.raf.find(r=>r[1]>P.s&&r[0]-P.s<4.5&&Math.abs(P.x-r[2])<1.6);if(t&&P.y<t[4]+.2)inp.jump=true}
  k.step(1/120);if(window.DR&&n%2)k.draw(1/60)}
 return {s:+P.s.toFixed(1),...k.get(),key:P.key,olum:H.dl,toplam:k.simits.length,kacan:k.simits.filter(o=>o.on&&o.s<P.s).map(o=>[+o.s.toFixed(1),+o.x.toFixed(1),+o.y.toFixed(1)])}}'''
 BOT2='''()=>{const k=__k,{P,inp}=k;let n=0;window.H=window.H||{ld:0,dl:[]};const fl=s=>k.seg.some(q=>s>=q[0]&&s<=q[1]);
