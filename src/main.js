@@ -1,11 +1,11 @@
 /* Harita, ilerleme kaydı ve bölüm geçişleri */
 import{oyun}from'./motor.js';
 import{haritaSvg,BOLUM}from'./harita.js';
-const $=id=>document.getElementById(id),HAZIR=2,S={AC:null,sessiz:false};
+const $=id=>document.getElementById(id),HAZIR=3,S={AC:null,sessiz:false};
 const kalip=$('oyun').innerHTML;let kapat=null,kayit={},yeni=0,mT,acik=false;
 try{const k=JSON.parse(localStorage.keci_ilerleme||'{}');if(k&&typeof k==='object')kayit=k}catch(e){}
 const al=n=>{const k=kayit[n]||{};return{yildiz:Array.isArray(k.yildiz)?k.yildiz:[0,0,0],esya:!!k.esya,sure:+k.sure||0}};
-const bittiMi=n=>!!al(n).yildiz[0],acikMi=n=>n<=HAZIR&&(n===1||bittiMi(n-1));
+const bittiMi=n=>!!al(n).yildiz[0],acikMi=n=>n<=HAZIR&&(n===1||bittiMi(n-1)||(typeof DENEME!=='undefined'&&n===3));
 function kaydet(n,r){const o=al(n),best=o.sure;kayit[n]={yildiz:r.yildiz.map((y,i)=>y||o.yildiz[i]?1:0),esya:r.esya||o.esya,sure:best?Math.min(best,r.sure):r.sure};try{localStorage.keci_ilerleme=JSON.stringify(kayit)}catch(e){}return best}
 function mesaj(t){const e=$('msj');e.textContent=t;e.className='on';clearTimeout(mT);mT=setTimeout(()=>e.className='',2200)}
 function mod(e){try{localStorage.keci_mod=e?'rahat':'klasik'}catch(_){}for(const b of $('harita').querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',String((b.dataset.m==='r')===e))}
@@ -19,7 +19,7 @@ function gec(n){if(acik)return;acik=true;
  /* ses, dokunuş anında açılmalı (iOS) */
  try{S.AC=S.AC||new(window.AudioContext||window.webkitAudioContext)();S.AC.resume()}catch(e){}
  $('yad').textContent=n+'. bölüm: '+BOLUM[n-1].ad;$('yuk').hidden=false;
- setTimeout(()=>{try{sok();$('oyun').hidden=false;$('harita').hidden=true;kapat=oyun(n,S,{kaydet,gec,harita})}catch(e){console.error(e);harita();mesaj('Bölüm açılamadı, tekrar dene')}$('yuk').hidden=true;acik=false},60)}
+ setTimeout(()=>{try{sok();$('oyun').hidden=false;$('harita').hidden=true;kapat=oyun(n,S,{kaydet,gec,harita,acik:acikMi})}catch(e){console.error(e);harita();mesaj('Bölüm açılamadı, tekrar dene')}$('yuk').hidden=true;acik=false},60)}
 function harita(){sok();$('oyun').hidden=true;$('harita').hidden=false;ciz()}
 for(const b of $('harita').querySelectorAll('[data-m]'))b.onclick=()=>{mod(b.dataset.m==='r');mesaj(b.dataset.m==='r'?'Keçi kendi koşar ve toslar':'Koşmak, toslamak ve zıplamak sende')};
 for(const ev of['contextmenu','gesturestart'])document.addEventListener(ev,e=>e.preventDefault());
