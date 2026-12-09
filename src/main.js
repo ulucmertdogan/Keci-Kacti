@@ -1,11 +1,11 @@
 /* Harita, ilerleme kaydı ve bölüm geçişleri */
 import{oyun}from'./motor.js';
 import{haritaSvg,BOLUM}from'./harita.js';
-const $=id=>document.getElementById(id),HAZIR=4,S={AC:null,sessiz:false};
+const $=id=>document.getElementById(id),HAZIR=5,S={AC:null,sessiz:false};
 const kalip=$('oyun').innerHTML;let kapat=null,kayit={},yeni=0,mT,acik=false;
 try{const k=JSON.parse(localStorage.keci_ilerleme||'{}');if(k&&typeof k==='object')kayit=k}catch(e){}
 const al=n=>{const k=kayit[n]||{};return{yildiz:Array.isArray(k.yildiz)?k.yildiz:[0,0,0],esya:!!k.esya,sure:+k.sure||0}};
-const bittiMi=n=>!!al(n).yildiz[0],acikMi=n=>n<=HAZIR&&(n===1||bittiMi(n-1)||(typeof DENEME!=='undefined'&&n>=3));
+const bittiMi=n=>!!al(n).yildiz[0],acikMi=n=>n<=HAZIR&&(n===1||bittiMi(n-1)||(typeof DENEME!=='undefined'&&n>=4));
 function kaydet(n,r){const o=al(n),best=o.sure;kayit[n]={yildiz:r.yildiz.map((y,i)=>y||o.yildiz[i]?1:0),esya:r.esya||o.esya,sure:best?Math.min(best,r.sure):r.sure};try{localStorage.keci_ilerleme=JSON.stringify(kayit)}catch(e){}return best}
 function mesaj(t){const e=$('msj');e.textContent=t;e.className='on';clearTimeout(mT);mT=setTimeout(()=>e.className='',2200)}
 function mod(e){try{localStorage.keci_mod=e?'rahat':'klasik'}catch(_){}for(const b of $('harita').querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',String((b.dataset.m==='r')===e))}
